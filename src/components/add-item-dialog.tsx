@@ -16,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useStore } from "@/lib/store";
 import { extractColors, fileToDataUrl, colorNameToHex } from "@/lib/color-utils";
+import { saveImage, deleteImage } from "@/lib/image-db";
+import { useImageUrl } from "@/components/db-image";
 import type { Category, Occasion, Season, ClothingItem } from "@/lib/types";
 
 const CATEGORIES: { value: Category; label: string }[] = [
@@ -70,7 +72,11 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
   const [colors, setColors] = useState<string[]>(editItem?.colors ?? []);
   const [occasions, setOccasions] = useState<Occasion[]>(editItem?.occasions ?? []);
   const [season, setSeason] = useState<Season>(editItem?.season ?? "all-season");
-  const [imageUrl, setImageUrl] = useState<string | null>(editItem?.imageUrl ?? null);
+  // imageId is the IndexedDB key; previewUrl is a temporary data URL for display before save
+  const [imageId, setImageId] = useState<string | null>(editItem?.imageUrl ?? null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const existingUrl = useImageUrl(imageId);
+  const displayUrl = previewUrl ?? existingUrl;
   const [isProcessing, setIsProcessing] = useState(false);
 
   const resetForm = () => {
@@ -79,7 +85,8 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
     setColors([]);
     setOccasions([]);
     setSeason("all-season");
-    setImageUrl(null);
+    setImageId(null);
+    setPreviewUrl(null);
     setIsProcessing(false);
   };
 
@@ -93,7 +100,11 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
         fileToDataUrl(file),
         extractColors(file),
       ]);
-      setImageUrl(dataUrl);
+      // Store in IndexedDB immediately and keep ID
+      const id = crypto.randomUUID();
+      await saveImage(id, dataUrl);
+      setImageId(id);
+      setPreviewUrl(dataUrl);
       setColors(detectedColors);
     } catch {
       // ignore
@@ -117,13 +128,17 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
     if (!name.trim()) return;
 
     if (editItem) {
+      // If image changed, clean up old one
+      if (editItem.imageUrl && editItem.imageUrl !== imageId) {
+        deleteImage(editItem.imageUrl).catch(() => {});
+      }
       updateClothingItem(editItem.id, {
         name: name.trim(),
         category,
         colors,
         occasions,
         season,
-        imageUrl,
+        imageUrl: imageId,
       });
       onClose?.();
     } else {
@@ -134,7 +149,7 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
         colors,
         occasions,
         season,
-        imageUrl,
+        imageUrl: imageId,
         wearCount: 0,
         createdAt: new Date().toISOString(),
       };
@@ -164,10 +179,10 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
           className="relative flex h-40 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 transition-colors hover:border-muted-foreground/50"
           onClick={() => fileInputRef.current?.click()}
         >
-          {imageUrl ? (
+          {displayUrl ? (
             <>
               <img
-                src={imageUrl}
+                src={displayUrl}
                 alt="Preview"
                 className="h-full w-full rounded-lg object-contain"
               />
@@ -175,7 +190,9 @@ export function AddItemDialog({ editItem, onClose }: AddItemDialogProps) {
                 className="absolute top-2 right-2 rounded-full bg-background/80 p-1"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setImageUrl(null);
+                  if (imageId) deleteImage(imageId).catch(() => {});
+                  setImageId(null);
+                  setPreviewUrl(null);
                 }}
               >
                 <X className="h-3 w-3" />

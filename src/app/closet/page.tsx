@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Shirt, Search, Pencil, Trash2, ImageIcon } from "lucide-react";
+import { Shirt, Search, Pencil, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useStore } from "@/lib/store";
 import { AddItemDialog } from "@/components/add-item-dialog";
+import { DbImage } from "@/components/db-image";
 import { colorNameToHex } from "@/lib/color-utils";
 import type { Category, Occasion, Season, ClothingItem } from "@/lib/types";
 
@@ -108,17 +109,11 @@ export default function ClosetPage() {
             >
               {/* Image */}
               <div className="relative aspect-square bg-muted">
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <ImageIcon className="h-10 w-10 text-muted-foreground/30" />
-                  </div>
-                )}
+                <DbImage
+                  imageId={item.imageUrl}
+                  alt={item.name}
+                  className="h-full w-full object-cover"
+                />
                 {/* Actions overlay */}
                 <div className="absolute inset-0 flex items-start justify-end gap-1 bg-black/0 p-2 opacity-0 transition-all group-hover:bg-black/20 group-hover:opacity-100">
                   <Button

@@ -8,7 +8,6 @@ import {
   Shuffle,
   Bookmark,
   Info,
-  ImageIcon,
   Sun,
   Cloud,
   CloudRain,
@@ -22,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
+import { DbImage } from "@/components/db-image";
 import { colorNameToHex } from "@/lib/color-utils";
 import {
   generateOutfit,
@@ -223,17 +223,12 @@ export default function GetDressedPage() {
                     {result.items.map((item, i) => (
                       <div key={`${item.id}-${i}`} className="group relative">
                         <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                          {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.name}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center">
-                              <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
-                            </div>
-                          )}
+                          <DbImage
+                            imageId={item.imageUrl}
+                            alt={item.name}
+                            className="h-full w-full object-cover"
+                            placeholderIconSize="h-8 w-8"
+                          />
                           {/* Swap button */}
                           <button
                             className="absolute bottom-2 right-2 rounded-full bg-background/90 p-1.5 opacity-0 shadow transition-opacity group-hover:opacity-100"

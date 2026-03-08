@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BookmarkCheck,
   Trash2,
-  ImageIcon,
   Info,
   Pencil,
   Check,
@@ -17,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
+import { DbImage } from "@/components/db-image";
 import { colorNameToHex } from "@/lib/color-utils";
 import type { Occasion } from "@/lib/types";
 
@@ -110,17 +110,12 @@ export default function SavedOutfitsPage() {
                         key={`${item.id}-${i}`}
                         className="relative aspect-square"
                       >
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center bg-muted">
-                            <ImageIcon className="h-6 w-6 text-muted-foreground/30" />
-                          </div>
-                        )}
+                        <DbImage
+                          imageId={item.imageUrl}
+                          alt={item.name}
+                          className="h-full w-full object-cover"
+                          placeholderIconSize="h-6 w-6"
+                        />
                       </div>
                     ))}
                   </div>

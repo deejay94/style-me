@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
 import { fileToDataUrl, extractColors, colorNameToHex } from "@/lib/color-utils";
+import { saveImage } from "@/lib/image-db";
 import type { Vibe, InspoImage } from "@/lib/types";
 
 const VIBES: { value: Vibe; label: string }[] = [
@@ -38,14 +39,16 @@ export function AddInspoDialog() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
 
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageId, setImageId] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [vibes, setVibes] = useState<Vibe[]>([]);
   const [palette, setPalette] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
   const resetForm = () => {
-    setImageUrl(null);
+    setImageId(null);
+    setPreviewUrl(null);
     setVibes([]);
     setPalette([]);
     setNotes("");
@@ -62,7 +65,10 @@ export function AddInspoDialog() {
         fileToDataUrl(file),
         extractColors(file, 5),
       ]);
-      setImageUrl(dataUrl);
+      const id = crypto.randomUUID();
+      await saveImage(id, dataUrl);
+      setImageId(id);
+      setPreviewUrl(dataUrl);
       setPalette(detectedColors);
     } catch {
       // ignore
@@ -77,11 +83,11 @@ export function AddInspoDialog() {
   };
 
   const handleSave = () => {
-    if (!imageUrl) return;
+    if (!imageId) return;
 
     const inspo: InspoImage = {
       id: crypto.randomUUID(),
-      imageUrl,
+      imageUrl: imageId,
       vibes,
       palette,
       notes: notes.trim(),
@@ -112,16 +118,16 @@ export function AddInspoDialog() {
               className="relative flex h-48 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 transition-colors hover:border-muted-foreground/50"
               onClick={() => fileInputRef.current?.click()}
             >
-              {imageUrl ? (
+              {previewUrl ? (
                 <>
                   <img
-                    src={imageUrl}
+                    src={previewUrl}
                     alt="Inspo preview"
                     className="h-full w-full rounded-lg object-contain"
                   />
                   <button
                     className="absolute top-2 right-2 rounded-full bg-background/80 p-1"
-                    onClick={(e) => { e.stopPropagation(); setImageUrl(null); setPalette([]); }}
+                    onClick={(e) => { e.stopPropagation(); setImageId(null); setPreviewUrl(null); setPalette([]); }}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -196,7 +202,7 @@ export function AddInspoDialog() {
             />
           </div>
 
-          <Button onClick={handleSave} disabled={!imageUrl} className="w-full">
+          <Button onClick={handleSave} disabled={!imageId} className="w-full">
             Save to Style Board
           </Button>
         </div>

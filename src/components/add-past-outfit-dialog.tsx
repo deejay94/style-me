@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useStore } from "@/lib/store";
 import { fileToDataUrl } from "@/lib/color-utils";
+import { saveImage } from "@/lib/image-db";
 import type { Rating, PastOutfit } from "@/lib/types";
 
 const RATINGS: { value: Rating; label: string; icon: typeof Heart }[] = [
@@ -28,14 +29,16 @@ export function AddPastOutfitDialog() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
 
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageId, setImageId] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [rating, setRating] = useState<Rating>("liked");
   const [mappedItemIds, setMappedItemIds] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
   const resetForm = () => {
-    setImageUrl(null);
+    setImageId(null);
+    setPreviewUrl(null);
     setRating("liked");
     setMappedItemIds([]);
     setNotes("");
@@ -49,7 +52,10 @@ export function AddPastOutfitDialog() {
     setIsProcessing(true);
     try {
       const dataUrl = await fileToDataUrl(file);
-      setImageUrl(dataUrl);
+      const id = crypto.randomUUID();
+      await saveImage(id, dataUrl);
+      setImageId(id);
+      setPreviewUrl(dataUrl);
     } catch {
       // ignore
     }
@@ -63,11 +69,11 @@ export function AddPastOutfitDialog() {
   };
 
   const handleSave = () => {
-    if (!imageUrl) return;
+    if (!imageId) return;
 
     const outfit: PastOutfit = {
       id: crypto.randomUUID(),
-      imageUrl,
+      imageUrl: imageId,
       rating,
       mappedItemIds,
       notes: notes.trim(),
@@ -98,16 +104,16 @@ export function AddPastOutfitDialog() {
               className="relative flex h-48 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/50 transition-colors hover:border-muted-foreground/50"
               onClick={() => fileInputRef.current?.click()}
             >
-              {imageUrl ? (
+              {previewUrl ? (
                 <>
                   <img
-                    src={imageUrl}
+                    src={previewUrl}
                     alt="Outfit preview"
                     className="h-full w-full rounded-lg object-contain"
                   />
                   <button
                     className="absolute top-2 right-2 rounded-full bg-background/80 p-1"
-                    onClick={(e) => { e.stopPropagation(); setImageUrl(null); }}
+                    onClick={(e) => { e.stopPropagation(); setImageId(null); setPreviewUrl(null); }}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -184,7 +190,7 @@ export function AddPastOutfitDialog() {
             />
           </div>
 
-          <Button onClick={handleSave} disabled={!imageUrl} className="w-full">
+          <Button onClick={handleSave} disabled={!imageId} className="w-full">
             Save Outfit
           </Button>
         </div>

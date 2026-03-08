@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useStore } from "@/lib/store";
+import { DbImage } from "@/components/db-image";
 import { colorNameToHex } from "@/lib/color-utils";
 import { AddInspoDialog } from "@/components/add-inspo-dialog";
 import { AddPastOutfitDialog } from "@/components/add-past-outfit-dialog";
@@ -64,8 +65,8 @@ export default function StyleBoardPage() {
               {data.inspoImages.map((img) => (
                 <Card key={img.id} className="group relative overflow-hidden p-0">
                   <div className="relative aspect-[3/4] bg-muted">
-                    <img
-                      src={img.imageUrl}
+                    <DbImage
+                      imageId={img.imageUrl}
                       alt="Inspiration"
                       className="h-full w-full object-cover"
                     />
@@ -137,8 +138,8 @@ export default function StyleBoardPage() {
                 return (
                   <Card key={outfit.id} className="group relative overflow-hidden p-0">
                     <div className="relative aspect-[3/4] bg-muted">
-                      <img
-                        src={outfit.imageUrl}
+                      <DbImage
+                        imageId={outfit.imageUrl}
                         alt="Past outfit"
                         className="h-full w-full object-cover"
                       />

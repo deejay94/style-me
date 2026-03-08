@@ -5,7 +5,6 @@ import type {
   WeatherInput,
   InspoImage,
   PastOutfit,
-  Vibe,
 } from "./types";
 
 // ─── Color Theory ────────────────────────────────────────────
